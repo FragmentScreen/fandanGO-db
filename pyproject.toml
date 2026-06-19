@@ -1,0 +1,18 @@
+[project]
+name = "fandanGO-db"
+version = "0.1.0"
+description = "A small library for FandanGO to manage SQLite DB connections"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [{ name = "FragmentScreen" }]
+dependencies = ["pytest>=8.0.0"]
+
+[dependency-groups]
+dev = ["pre-commit>=3.5.0", "pytest>=8.0.0", "pytest-cov>=4.0.0", "ruff>=0.3.0"]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["fGOdb*"]
