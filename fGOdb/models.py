@@ -198,7 +198,7 @@ class ProjectInfo(Model):
         with self._session("could not get project info") as (cursor, _):
             placeholders = ",".join(["?"] * len(key))
             cursor.execute(
-                f"SELECT value FROM project_info WHERE project_name = ? AND key IN ({placeholders})",
+                f"SELECT value FROM project_info WHERE project_name = ? AND key IN ({placeholders}) ORDER BY ROWID DESC",
                 (project_name, *key),
             )
             if all:
