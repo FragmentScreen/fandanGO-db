@@ -64,6 +64,10 @@ class Project(Model):
 
     def __init__(self, db: SQLiteDB):
         super().__init__(db)
+        with self._db.connect() as connection:
+            connection.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS project_name_unique ON project (project_name)"
+            )
 
     def _define_table(self) -> Table:
         return Table(

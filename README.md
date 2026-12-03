@@ -32,6 +32,8 @@ The library provides a simple `SQLiteDB` wrapper that handles connection pooling
 
 `Project` manages data about the FandanGO projects. `ProjectInfo` manages metadata used by the plugins. Each of these will typically have its own separate SQLite database file. For example, the core plugin will have a database file containing project data, and the plugin manager will have a database file containing plugin metadata.
 
+Project names must be unique. Initializing `Project` creates a unique index, including on existing databases; if existing names are duplicated, initialization raises `sqlite3.IntegrityError` until the duplicates are resolved.
+
 A plugin may implement its own database structure by implementing a custom `Model` subclass.
 
 ### Connecting to a Database

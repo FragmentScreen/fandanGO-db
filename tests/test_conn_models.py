@@ -6,6 +6,7 @@ the library's DDBB_PATH to a writable temporary directory.
 """
 
 import configparser
+import sqlite3
 import pytest
 from pathlib import Path
 
@@ -51,6 +52,46 @@ def test_connection_and_table_creation(temp_db):
         version = cur.fetchone()[0]
         assert version is not None
     assert db_file.exists()
+
+@pytest.mark.parametrize("existing_table", [False, True])
+def test_project_name_unique_index(temp_db, existing_table):
+    db, _ = temp_db
+    if existing_table:
+        with db.connect() as conn:
+            conn.execute(
+                "CREATE TABLE project (project_name TEXT NOT NULL, "
+                "start_date INTEGER NOT NULL, plugin_manager TEXT NOT NULL)"
+            )
+
+    Project(db)
+    Project(db)
+
+    with db.connect() as conn:
+        indexes = conn.execute("PRAGMA index_list(project)").fetchall()
+        assert any(index[1] == "project_name_unique" and index[2] == 1 for index in indexes)
+        conn.execute("INSERT INTO project VALUES (?, ?, ?)", ("demo", 1, "default"))
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute("INSERT INTO project VALUES (?, ?, ?)", ("demo", 2, "other"))
+
+
+def test_project_name_unique_index_rejects_existing_duplicates(temp_db):
+    db, _ = temp_db
+    with db.connect() as conn:
+        conn.execute(
+            "CREATE TABLE project (project_name TEXT NOT NULL, "
+            "start_date INTEGER NOT NULL, plugin_manager TEXT NOT NULL)"
+        )
+        conn.executemany(
+            "INSERT INTO project VALUES (?, ?, ?)",
+            [("demo", 1, "default"), ("demo", 2, "other")],
+        )
+
+    with pytest.raises(sqlite3.IntegrityError):
+        Project(db)
+
+    with db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM project").fetchone()[0] == 2
+
 
 def test_project_crud(temp_db):
     db, _ = temp_db
