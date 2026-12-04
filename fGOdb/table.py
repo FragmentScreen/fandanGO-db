@@ -1,7 +1,8 @@
+from typing import List
 from .col import TableCol
 
 class Table:
-    def __init__(self, name: str, cols: list[TableCol]):
+    def __init__(self, name: str, cols: List[TableCol]):
         self._name = name
         self._cols = cols
 

@@ -2,7 +2,7 @@ import os
 import configparser
 import traceback
 from pathlib import Path
-from typing import Optional
+from typing import Generator, Mapping, Tuple
 from contextlib import contextmanager
 from sqlite3 import dbapi2 as sqlite, Connection, Cursor
 from .table import Table
@@ -55,7 +55,9 @@ class SQLiteDB:
         connection.commit()
 
     @contextmanager
-    def db_session(self, error_message: str = "could not perform database action") -> Optional[tuple[Cursor, Connection]]:
+    def db_session(
+        self, error_message: str = "could not perform database action"
+    ) -> Generator[Tuple[Cursor, Connection]]:
         """Context manager yielding ``(cursor, connection)`` for *db_name*.
 
         Args:

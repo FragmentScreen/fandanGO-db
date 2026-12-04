@@ -29,7 +29,7 @@ DDBB_PATH = /path/to/database/directory
 
 ## Usage
 
-The library provides a simple `SQLiteDB` wrapper that handles connection pooling and cursor management, as well as models that implement CRUD operations for FandanGO's database tables.
+The library provides a simple `SQLiteDB` wrapper that opens and closes SQLite connections for database sessions, as well as models that implement CRUD operations for FandanGO's database tables.
 
 `Project` manages data about the FandanGO projects. `ProjectInfo` manages metadata used by the plugins. Each of these will typically have its own separate SQLite database file. For example, the core plugin will have a database file containing project data, and the plugin manager will have a database file containing plugin metadata.
 
