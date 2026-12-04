@@ -171,7 +171,7 @@ class ProjectInfo(Model):
     # ---------------------------------------------------------------------
     def set(self, project_name: str, key: str, value: str) -> None:
         """
-        Insert or replace a metadata entry for a project.
+        Insert a metadata entry for a project.
         The table does not enforce uniqueness, so we simply ``INSERT`` - callers can
         decide whether to delete first if they need strict replacement.
 

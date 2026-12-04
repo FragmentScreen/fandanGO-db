@@ -49,7 +49,7 @@ class SQLiteDB:
     @contextmanager
     def db_session(
         self, error_message: str = "could not perform database action"
-    ) -> Generator[Tuple[Cursor, Connection]]:
+    ) -> Generator[Tuple[Cursor, Connection], None, None]:
         """Context manager yielding ``(cursor, connection)`` for *db_name*.
 
         Args:

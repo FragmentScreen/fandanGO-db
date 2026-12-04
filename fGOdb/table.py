@@ -11,5 +11,5 @@ class Table:
         return self._name
 
     @property
-    def cols(self) -> list[TableCol]:
+    def cols(self) -> List[TableCol]:
         return self._cols
