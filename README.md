@@ -34,6 +34,8 @@ The library provides a simple `SQLiteDB` wrapper that handles connection pooling
 
 Project names must be unique. Initializing `Project` creates a unique index, including on existing databases; if existing names are duplicated, initialization raises `sqlite3.IntegrityError` until the duplicates are resolved.
 
+Database session errors are printed and re-raised to the caller. For example, `Project.insert` raises `sqlite3.IntegrityError` for a duplicate name and `sqlite3.OperationalError` if an insert or commit fails because the database is locked or read-only. Callers must only report creation after the insert returns successfully.
+
 A plugin may implement its own database structure by implementing a custom `Model` subclass.
 
 ### Connecting to a Database

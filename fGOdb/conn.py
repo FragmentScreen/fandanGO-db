@@ -64,6 +64,9 @@ class SQLiteDB:
 
         Yields:
             A tuple of (cursor, connection) if the database connection is successful.
+
+        Raises:
+            Exceptions from connecting or the session body after logging them.
         """
         connection = None
         try:
@@ -73,7 +76,7 @@ class SQLiteDB:
             print(f"... {error_message} because of: {e}")
             if os.getenv("DEV") == "LOCAL":
                 print(traceback.format_exc())
+            raise
         finally:
             if connection:
                 self.close(connection)
-

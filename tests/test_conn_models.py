@@ -1,9 +1,5 @@
 # tests/test_conn_models.py
-"""Unit tests for the SQLiteDB connection and the Project / ProjectInfo models.
-
-The tests create a temporary SQLite database and a temporary db.cfg file that points
-the library's DDBB_PATH to a writable temporary directory.
-"""
+"""Unit tests for the SQLiteDB connection and the Project / ProjectInfo models."""
 
 import configparser
 import sqlite3
@@ -16,15 +12,8 @@ from fGOdb.models import Project, ProjectInfo
 
 @pytest.fixture(scope="function")
 def temp_db(tmp_path: Path):
-    """Create a temporary SQLite database and a config file.
-
-    The SQLiteDB class reads a ``db.cfg`` file located at the project root. This
-    fixture writes such a file into the repository root (two levels up from this test
-    file) and points the ``DDBB_PATH`` option to a temporary directory.
-    """
-    # Repository root – two levels up from the test file (tests/ -> project root)
-    repo_root = Path(__file__).parent.parent
-    config_path = repo_root / "db.cfg"
+    """Create a temporary SQLite database and a config file."""
+    config_path = tmp_path / "db.cfg"
     ddbb_path = tmp_path / "out"
     ddbb_path.mkdir()
     config = configparser.ConfigParser()
@@ -35,12 +24,8 @@ def temp_db(tmp_path: Path):
     # Models write to "<plugin_name>.sqlite" inside ddbb_path
     db_name = "test.sqlite"
     db_file = ddbb_path / db_name
-    db = SQLiteDB(config_file="db.cfg", db_name=db_name)
-    yield db, db_file
-
-    # Clean up the temporary config file after the test
-    if config_path.exists():
-        config_path.unlink()
+    db = SQLiteDB(config_file=config_path, db_name=db_name)
+    return db, db_file
 
 def test_connection_and_table_creation(temp_db):
     db, db_file = temp_db
@@ -114,6 +99,45 @@ def test_project_crud(temp_db):
     # Delete the project and ensure it disappears
     project.delete("demo")
     assert project.get("demo") is None
+
+
+def test_project_insert_duplicate_raises(temp_db):
+    db, _ = temp_db
+    project = Project(db)
+    project.insert("demo", 1, "default")
+
+    with pytest.raises(sqlite3.IntegrityError):
+        project.insert("demo", 2, "other")
+
+    assert project.list_all() == [("demo", 1, "default")]
+
+
+def test_project_insert_read_only_raises(temp_db, monkeypatch):
+    db, db_file = temp_db
+    project = Project(db)
+    monkeypatch.setattr(
+        db, "connect", lambda: sqlite3.connect(f"{db_file.as_uri()}?mode=ro", uri=True)
+    )
+
+    with pytest.raises(sqlite3.OperationalError, match="readonly"):
+        project.insert("demo", 1, "default")
+
+    assert project.get("demo") is None
+
+
+def test_project_insert_commit_locked_raises_and_rolls_back(temp_db, monkeypatch):
+    db, db_file = temp_db
+    project = Project(db)
+    monkeypatch.setattr(db, "connect", lambda: sqlite3.connect(db_file, timeout=0))
+
+    with sqlite3.connect(db_file) as reader:
+        reader.execute("BEGIN")
+        reader.execute("SELECT * FROM project").fetchall()
+        with pytest.raises(sqlite3.OperationalError, match="locked"):
+            project.insert("demo", 1, "default")
+
+    assert project.get("demo") is None
+
 
 def test_project_info_crud(temp_db):
     db, _ = temp_db
