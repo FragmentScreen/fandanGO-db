@@ -21,6 +21,7 @@ python3 -m pip install git+https://github.com/FragmentScreen/fandanGO-db.git
 The library expects a configuration file (e.g. `core.cfg` or `plugin.cfg`) containing the database location directory under the `[DDBB]` section.
 
 ### Sample `core.cfg` or `plugin.cfg`
+
 ```ini
 [DDBB]
 DDBB_PATH = /path/to/database/directory
@@ -68,10 +69,13 @@ project_info.delete("project1", "key1")
 To run the test suite locally:
 
 1. Clone the repository and install the development dependencies:
+
    ```bash
    pip install -e .[dev]
    ```
+
 2. Run tests with `pytest`:
+
    ```bash
    pytest
    ```
@@ -81,13 +85,16 @@ To run the test suite locally:
 This repo uses [OSV Scanner](https://github.com/google/osv-scanner) for vulnerability detection.
 
 **When it runs:**
+
 - Daily at 03:00 UTC (full scan)
 - On PRs targeting main (changed deps only)
 - On push to main (full scan)
 
 **If vulnerabilities are found:**
+
 1. Check the [Security tab](../../security) for alerts
 2. To ignore false positives, add entries to `osv-scanner.toml`:
+
    ```toml
    [[IgnoredVulns]]
    id = "GHSA-xxxx-xxxx-xxxx"
@@ -95,6 +102,7 @@ This repo uses [OSV Scanner](https://github.com/google/osv-scanner) for vulnerab
    ```
 
 **References:**
+
 - [OSV Scanner docs](https://google.github.io/osv-scanner/)
 - [GitHub Action](https://github.com/google/osv-scanner-action)
 - [OSV Database](https://osv.dev/)
