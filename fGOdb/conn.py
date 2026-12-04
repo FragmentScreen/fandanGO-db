@@ -46,14 +46,6 @@ class SQLiteDB:
         cursor.execute(f"CREATE TABLE IF NOT EXISTS {table.name} ({cols});")
         connection.commit()
 
-    def update_table(self, connection: Connection, table: Table):
-        cursor = connection.cursor()
-        cursor.execute(
-            f"UPDATE {table.name} SET key = ?, value = ? WHERE project_name = ?;",
-            (table.key, table.value, table.project_name),
-        )
-        connection.commit()
-
     @contextmanager
     def db_session(
         self, error_message: str = "could not perform database action"
